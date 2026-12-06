@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build && rm -f dist/assets/*.data dist/assets/*.tar*.gz",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:demo": "tsc -b && vite build --mode demo && rm -f dist/assets/*.data dist/assets/*.tar*.gz",
+    "test:gateway": "node scripts/test-gateway.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

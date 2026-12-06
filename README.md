@@ -29,10 +29,15 @@ node scripts/test-rules.mjs
 Demo logins: `md@cephas.demo`, `salesmanager@cephas.demo`, `exec1@cephas.demo` … `exec6@cephas.demo`,
 `marketing@cephas.demo`, `crmadmin@cephas.demo`, `admin@cephas.demo`; password `Cephas@2026`.
 
-## Going to production (Supabase)
+## Production (Supabase + Vercel)
 
-1. Create a Supabase project and run `db/migrations/*.sql` in order.
-2. Map `crm.uid()` to `auth.uid()` and the `crm_app` role to `authenticated`; replace `crm.authenticate` with Supabase Auth.
-3. Replace `src/db/client.ts` `q()` with Supabase RPC / PostgREST calls (the SQL and RLS stay the same).
-4. Delete sample rows: `delete … where is_sample` per table, then load real masters and customers.
-5. Integrations read from `crm.integration_outbox` (ERP, e-mail, WhatsApp, website / IndiaMART webhooks).
+- `npm run build` (used by Vercel) reads `.env.production` and talks to the Supabase project in it.
+  `npm run build:demo` builds the offline demo, with the database inside the browser (used for the claude.ai artifact).
+- Supabase schema: `db/migrations/*.sql`, then `db/supabase/010_auth_gateway.sql`.
+  `db/supabase/sample-data.sql` (made by `node scripts/export-sample-data.mjs`) replaces all CRM data with the sample set.
+- Sign-in is Supabase Auth. A CRM user is linked to an Auth account by `crm.users.auth_user_id`;
+  setting a password in Administration creates or updates that account (`crm.set_password`).
+- The browser calls one function, `public.crm_exec`, which binds the signed-in user, then runs the statements
+  in one transaction as the restricted role `crm_gateway`. Row-level security and every business-rule trigger apply.
+  `node scripts/test-gateway.mjs` checks identity, role escapes, batching and rules.
+- `vite build --mode sim` runs the Supabase code path against the in-browser database, for browser tests.
