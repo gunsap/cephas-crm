@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Faster row-level security, same rules as 003/005.
--- Policies used to call per-row helper functions (each running its own
+-- Policies (altered in place) used to call per-row helper functions (each running its own
 -- queries). Here the per-user facts are computed once per query, as
 -- (select ...) init-plans: whether the user sees everything, which users'
 -- records they see, and which deals/orders/customers are shared with them.
@@ -43,110 +43,85 @@ begin
   foreach t in array array['companies','business_units','roles','permissions','role_permissions','product_categories','product_families',
                            'attribute_definitions','products','product_variants','lead_sources','opportunity_stages','competitors',
                            'currencies','exchange_rates','app_settings'] loop
-    execute format('drop policy admin_write on crm.%I', t);
-    execute format('create policy admin_write on crm.%I for all using ((select crm.has_perm(''admin.masters''))) with check ((select crm.has_perm(''admin.masters'')))', t);
+    execute format('alter policy admin_write on crm.%I using ((select crm.has_perm(''admin.masters''))) with check ((select crm.has_perm(''admin.masters'')))', t);
   end loop;
 end $$;
-drop policy sales_add on crm.competitors;
-create policy sales_add on crm.competitors for insert with check ((select crm.has_perm('opportunities.manage')));
-drop policy admin_write on crm.users;
-create policy admin_write on crm.users for all using ((select crm.has_perm('admin.users'))) with check ((select crm.has_perm('admin.users')));
+alter policy sales_add on crm.competitors with check ((select crm.has_perm('opportunities.manage')));
+alter policy admin_write on crm.users using ((select crm.has_perm('admin.users'))) with check ((select crm.has_perm('admin.users')));
 
 -- Customers
-drop policy sel on crm.customers; drop policy ins on crm.customers; drop policy upd on crm.customers; drop policy del on crm.customers;
-create policy sel on crm.customers for select using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_customers())::uuid[]));
-create policy ins on crm.customers for insert with check ((select crm.has_perm('customers.create')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[])));
-create policy upd on crm.customers for update using ((select crm.has_perm('customers.edit')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_customers())::uuid[])));
-create policy del on crm.customers for delete using ((select crm.has_perm('records.delete')));
+alter policy sel on crm.customers using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_customers())::uuid[]));
+alter policy ins on crm.customers with check ((select crm.has_perm('customers.create')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[])));
+alter policy upd on crm.customers using ((select crm.has_perm('customers.edit')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_customers())::uuid[])));
+alter policy del on crm.customers using ((select crm.has_perm('records.delete')));
 
-drop policy sel on crm.customer_contacts; drop policy wr on crm.customer_contacts;
-create policy sel on crm.customer_contacts for select using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
-create policy wr on crm.customer_contacts for all
-  using ((select crm.has_perm('customers.edit')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])))
+alter policy sel on crm.customer_contacts using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
+alter policy wr on crm.customer_contacts using ((select crm.has_perm('customers.edit')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])))
   with check ((select crm.has_perm('customers.edit')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
 
-drop policy sel on crm.customer_category_relationships; drop policy wr on crm.customer_category_relationships;
-create policy sel on crm.customer_category_relationships for select using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
-create policy wr on crm.customer_category_relationships for all using ((select crm.has_perm('records.reassign'))) with check ((select crm.has_perm('records.reassign')));
+alter policy sel on crm.customer_category_relationships using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
+alter policy wr on crm.customer_category_relationships using ((select crm.has_perm('records.reassign'))) with check ((select crm.has_perm('records.reassign')));
 
-drop policy sel on crm.customer_feedback; drop policy wr on crm.customer_feedback;
-create policy sel on crm.customer_feedback for select using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
-create policy wr on crm.customer_feedback for all using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]))
+alter policy sel on crm.customer_feedback using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
+alter policy wr on crm.customer_feedback using ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]))
   with check ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[]));
 
 -- Leads
-drop policy sel on crm.leads; drop policy ins on crm.leads; drop policy upd on crm.leads; drop policy del on crm.leads;
-create policy sel on crm.leads for select using ((select crm.see_all()) or (select crm.has_perm('leads.view_all')) or owner_id = any((select crm.my_users())::uuid[]));
-create policy ins on crm.leads for insert with check ((select crm.has_perm('leads.create')));
-create policy upd on crm.leads for update using (((select crm.has_perm('leads.edit')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]))) or (select crm.has_perm('leads.distribute')));
-create policy del on crm.leads for delete using ((select crm.has_perm('records.delete')));
+alter policy sel on crm.leads using ((select crm.see_all()) or (select crm.has_perm('leads.view_all')) or owner_id = any((select crm.my_users())::uuid[]));
+alter policy ins on crm.leads with check ((select crm.has_perm('leads.create')));
+alter policy upd on crm.leads using (((select crm.has_perm('leads.edit')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]))) or (select crm.has_perm('leads.distribute')));
+alter policy del on crm.leads using ((select crm.has_perm('records.delete')));
 
-drop policy wr on crm.campaigns;
-create policy wr on crm.campaigns for all using ((select crm.has_perm('campaigns.manage'))) with check ((select crm.has_perm('campaigns.manage')));
+alter policy wr on crm.campaigns using ((select crm.has_perm('campaigns.manage'))) with check ((select crm.has_perm('campaigns.manage')));
 
 -- Opportunities
-drop policy sel on crm.opportunities; drop policy ins on crm.opportunities; drop policy upd on crm.opportunities; drop policy del on crm.opportunities;
-create policy sel on crm.opportunities for select using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_opps())::uuid[]));
-create policy ins on crm.opportunities for insert with check ((select crm.has_perm('opportunities.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
-create policy upd on crm.opportunities for update using ((select crm.has_perm('opportunities.manage')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_opps())::uuid[])));
-create policy del on crm.opportunities for delete using ((select crm.has_perm('records.delete')));
+alter policy sel on crm.opportunities using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_opps())::uuid[]));
+alter policy ins on crm.opportunities with check ((select crm.has_perm('opportunities.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
+alter policy upd on crm.opportunities using ((select crm.has_perm('opportunities.manage')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_opps())::uuid[])));
+alter policy del on crm.opportunities using ((select crm.has_perm('records.delete')));
 
-drop policy sel on crm.opportunity_credits; drop policy wr on crm.opportunity_credits;
-create policy sel on crm.opportunity_credits for select using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]));
-create policy wr on crm.opportunity_credits for all using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]))
+alter policy sel on crm.opportunity_credits using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]));
+alter policy wr on crm.opportunity_credits using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]))
   with check ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]));
 
-drop policy sel on crm.opportunity_competitors; drop policy wr on crm.opportunity_competitors;
-create policy sel on crm.opportunity_competitors for select using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]));
-create policy wr on crm.opportunity_competitors for all using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]))
+alter policy sel on crm.opportunity_competitors using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]));
+alter policy wr on crm.opportunity_competitors using ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]))
   with check ((select crm.see_all()) or opportunity_id = any((select crm.my_visible_opps())::uuid[]));
 
 -- Samples, quotations
-drop policy sel on crm.samples; drop policy ins on crm.samples; drop policy upd on crm.samples; drop policy del on crm.samples;
-create policy sel on crm.samples for select using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
-create policy ins on crm.samples for insert with check ((select crm.has_perm('opportunities.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
-create policy upd on crm.samples for update using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
-create policy del on crm.samples for delete using ((select crm.has_perm('records.delete')));
+alter policy sel on crm.samples using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
+alter policy ins on crm.samples with check ((select crm.has_perm('opportunities.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
+alter policy upd on crm.samples using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
+alter policy del on crm.samples using ((select crm.has_perm('records.delete')));
 
-drop policy sel on crm.quotations; drop policy ins on crm.quotations; drop policy upd on crm.quotations; drop policy del on crm.quotations;
-create policy sel on crm.quotations for select using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
-create policy ins on crm.quotations for insert with check ((select crm.has_perm('quotations.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
-create policy upd on crm.quotations for update using (((select crm.has_perm('quotations.manage')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]))) or (select crm.has_perm('quotations.approve')));
-create policy del on crm.quotations for delete using ((select crm.has_perm('records.delete')));
+alter policy sel on crm.quotations using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
+alter policy ins on crm.quotations with check ((select crm.has_perm('quotations.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
+alter policy upd on crm.quotations using (((select crm.has_perm('quotations.manage')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]))) or (select crm.has_perm('quotations.approve')));
+alter policy del on crm.quotations using ((select crm.has_perm('records.delete')));
 
 -- Orders
-drop policy sel on crm.sales_orders; drop policy ins on crm.sales_orders; drop policy upd on crm.sales_orders; drop policy del on crm.sales_orders;
-create policy sel on crm.sales_orders for select using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_orders())::uuid[]));
-create policy ins on crm.sales_orders for insert with check ((select crm.has_perm('orders.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
-create policy upd on crm.sales_orders for update using ((select crm.has_perm('orders.manage')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[])));
-create policy del on crm.sales_orders for delete using ((select crm.has_perm('records.delete')));
+alter policy sel on crm.sales_orders using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or id = any((select crm.my_orders())::uuid[]));
+alter policy ins on crm.sales_orders with check ((select crm.has_perm('orders.manage')) and ((select crm.see_all()) or customer_id = any((select crm.my_customers())::uuid[])));
+alter policy upd on crm.sales_orders using ((select crm.has_perm('orders.manage')) and ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[])));
+alter policy del on crm.sales_orders using ((select crm.has_perm('records.delete')));
 
-drop policy wr on crm.order_credits;
-create policy wr on crm.order_credits for all using ((select crm.has_perm('records.reassign'))) with check ((select crm.has_perm('records.reassign')));
+alter policy wr on crm.order_credits using ((select crm.has_perm('records.reassign'))) with check ((select crm.has_perm('records.reassign')));
 
 -- Activities, targets, notifications, files, audit
-drop policy sel on crm.activities; drop policy ins on crm.activities; drop policy upd on crm.activities; drop policy del on crm.activities;
-create policy sel on crm.activities for select using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
-create policy ins on crm.activities for insert with check ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]));
-create policy upd on crm.activities for update using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]));
-create policy del on crm.activities for delete using (owner_id = (select crm.uid()) or (select crm.has_perm('records.delete')));
+alter policy sel on crm.activities using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]) or opportunity_id = any((select crm.my_opps())::uuid[]));
+alter policy ins on crm.activities with check ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]));
+alter policy upd on crm.activities using ((select crm.see_all()) or owner_id = any((select crm.my_users())::uuid[]));
+alter policy del on crm.activities using (owner_id = (select crm.uid()) or (select crm.has_perm('records.delete')));
 
-drop policy sel on crm.sales_targets; drop policy wr on crm.sales_targets;
-create policy sel on crm.sales_targets for select using ((select crm.see_all()) or user_id = any((select crm.my_users())::uuid[]));
-create policy wr on crm.sales_targets for all using ((select crm.has_perm('targets.manage'))) with check ((select crm.has_perm('targets.manage')));
-drop policy sel on crm.target_revisions;
-create policy sel on crm.target_revisions for select using ((select crm.see_all()) or user_id = any((select crm.my_users())::uuid[]));
+alter policy sel on crm.sales_targets using ((select crm.see_all()) or user_id = any((select crm.my_users())::uuid[]));
+alter policy wr on crm.sales_targets using ((select crm.has_perm('targets.manage'))) with check ((select crm.has_perm('targets.manage')));
+alter policy sel on crm.target_revisions using ((select crm.see_all()) or user_id = any((select crm.my_users())::uuid[]));
 
-drop policy own on crm.notifications;
-create policy own on crm.notifications for all using (user_id = (select crm.uid())) with check (user_id = (select crm.uid()));
-drop policy wr on crm.attachments;
-create policy wr on crm.attachments for insert with check (uploaded_by = (select crm.uid()));
-drop policy del on crm.attachments;
-create policy del on crm.attachments for delete using (uploaded_by = (select crm.uid()) or (select crm.has_perm('records.delete')));
-drop policy sel on crm.audit_log;
-create policy sel on crm.audit_log for select using ((select crm.has_perm('audit.view')));
-drop policy sel on crm.integration_outbox;
-create policy sel on crm.integration_outbox for select using ((select crm.has_perm('admin.settings')));
+alter policy own on crm.notifications using (user_id = (select crm.uid())) with check (user_id = (select crm.uid()));
+alter policy wr on crm.attachments with check (uploaded_by = (select crm.uid()));
+alter policy del on crm.attachments using (uploaded_by = (select crm.uid()) or (select crm.has_perm('records.delete')));
+alter policy sel on crm.audit_log using ((select crm.has_perm('audit.view')));
+alter policy sel on crm.integration_outbox using ((select crm.has_perm('admin.settings')));
 
 -- Views: read the home-country setting once per query, not once per row
 create or replace view crm.v_revenue with (security_invoker = true) as
