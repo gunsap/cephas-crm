@@ -1,5 +1,5 @@
 -- Complaints / feedback under the customer profile, and attachment storage.
-set search_path = crm, public;
+set search_path = crm, public, extensions;
 
 create table crm.customer_feedback (
   id          uuid primary key default gen_random_uuid(),

@@ -4,7 +4,7 @@
 -- This is configuration (not sample data). Admins can extend all of it
 -- from the Administration screens without code changes.
 -- =====================================================================
-set search_path = crm, public;
+set search_path = crm, public, extensions;
 
 insert into crm.roles(code, name, description, sort) values
  ('super_admin',   'Super Administrator',        'Unrestricted access, including security configuration', 1),

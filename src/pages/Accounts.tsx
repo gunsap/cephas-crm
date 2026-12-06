@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { ArrowLeft, Building2, FileUp, Globe, Mail, MapPin, Pencil, Phone, Plus, Star, Trash2, Download } from 'lucide-react'
-import { one, q, tx } from '../db/client'
+import { bytes as toBytes, one, q, tx } from '../db/client'
 import { useAction, useApp, useQuery } from '../lib/app'
 import { ago, date, dateTime, inr, monthLabel, money, num } from '../lib/format'
 import { saveFile } from '../lib/exporter'
@@ -249,7 +249,7 @@ export function Files360({ customerId, rows, entity = 'customer' }: { customerId
   }
   const download = async (r: any) => {
     const [b] = await q(`select data from crm.attachment_blobs where attachment_id = $1`, [r.id])
-    if (b) await saveFile(r.file_name, new Blob([b.data], { type: r.mime_type }))
+    if (b) await saveFile(r.file_name, new Blob([toBytes(b.data) as BlobPart], { type: r.mime_type }))
   }
   return (
     <>

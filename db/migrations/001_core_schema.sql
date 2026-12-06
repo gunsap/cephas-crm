@@ -7,7 +7,7 @@ create extension if not exists pgcrypto;
 create extension if not exists pg_trgm;
 
 create schema if not exists crm;
-set search_path = crm, public;
+set search_path = crm, public, extensions;
 
 -- ---------------------------------------------------------------------
 -- Settings, currencies, exchange rates

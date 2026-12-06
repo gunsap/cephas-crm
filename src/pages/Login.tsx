@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react'
-import { sys } from '../db/client'
+import { MODE, signIn, type Session } from '../db/client'
 import { Logo } from '../main'
 
 const DEMO = [
@@ -12,7 +12,11 @@ const DEMO = [
   { email: 'crmadmin@cephas.demo', name: 'Lakshmi Venkat', role: 'CRM Administrator' },
 ]
 
-export default function Login({ onLogin, persistent }: { onLogin: (token: string) => Promise<void>; persistent: boolean }) {
+// On a shared (Supabase) database the demo shortcuts are hidden unless VITE_SHOW_DEMO_LOGINS=true
+const SHOW_DEMO = MODE !== 'supabase' || import.meta.env.VITE_SHOW_DEMO_LOGINS === 'true'
+const DEMO_PW = MODE === 'supabase' ? '' : 'Cephas@2026'
+
+export default function Login({ onLogin, persistent }: { onLogin: (s: Session) => void; persistent: boolean }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
@@ -24,8 +28,7 @@ export default function Login({ onLogin, persistent }: { onLogin: (token: string
     if (!em.trim() || !pw) { setError('Enter your e-mail and password.'); return }
     setBusy(true); setError(null)
     try {
-      const [{ t }] = await sys<{ t: string }>(`select crm.authenticate($1, $2)::text as t`, [em, pw])
-      await onLogin(t)
+      onLogin(await signIn(em, pw))
     } catch (err: any) { setError(err?.message?.replace(/^.*?:\s/, '') || 'Sign-in failed'); setBusy(false) }
   }
 
@@ -66,20 +69,20 @@ export default function Login({ onLogin, persistent }: { onLogin: (token: string
             <button className="btn btn-primary w-full !h-11 text-[14px]" disabled={busy}><Lock size={15} />{busy ? 'Signing in…' : 'Sign in'}</button>
           </form>
 
-          <div className="mt-8 rounded-2xl border bd p-4 surface-2">
+          {SHOW_DEMO && <div className="mt-8 rounded-2xl border bd p-4 surface-2">
             <div className="flex items-center justify-between gap-2"><span className="text-[13px] font-bold ink">Demo accounts</span><span className="chip bg-amber-100 text-amber-800 ring-1 ring-inset ring-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30">Sample data</span></div>
-            <p className="text-[12px] muted mt-1">Password for every demo account: <b className="ink">Cephas@2026</b>. Each role sees only what its permissions allow.</p>
+            <p className="text-[12px] muted mt-1">{DEMO_PW ? <>Password for every demo account: <b className="ink">{DEMO_PW}</b>. </> : 'Pick an account, then enter its password. '}Each role sees only what its permissions allow.</p>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {DEMO.map((d) => (
-                <button key={d.email} type="button" disabled={busy} onClick={() => { setEmail(d.email); setPassword('Cephas@2026'); submit(undefined, d.email, 'Cephas@2026') }}
+                <button key={d.email} type="button" disabled={busy} onClick={() => { setEmail(d.email); if (DEMO_PW) { setPassword(DEMO_PW); submit(undefined, d.email, DEMO_PW) } }}
                   className="text-left rounded-lg px-3 py-2 hover:bg-[color:var(--color-brand-50)] dark:hover:bg-white/5 border border-transparent hover:border-[color:var(--border)] transition-colors">
                   <div className="text-[13px] font-bold ink">{d.role}</div><div className="text-[12px] muted truncate">{d.name}</div>
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
           <p className="mt-5 flex items-start gap-2 text-[12px] faint"><ShieldCheck size={14} className="shrink-0 mt-0.5" />
-            {persistent ? 'This demo database lives in your browser and keeps your changes between visits.' : 'Your browser blocks local storage here, so changes last until you close the page.'}</p>
+            {MODE === 'supabase' ? 'Your data is stored securely on the Cephas CRM server. Each role sees only what its permissions allow.' : persistent ? 'This demo database lives in your browser and keeps your changes between visits.' : 'Your browser blocks local storage here, so changes last until you close the page.'}</p>
         </div>
       </main>
     </div>

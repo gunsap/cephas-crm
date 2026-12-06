@@ -5,7 +5,7 @@
 --   sum over executives of credited revenue  ==  group revenue.
 -- Views are security_invoker, so every dashboard respects RLS.
 -- =====================================================================
-set search_path = crm, public;
+set search_path = crm, public, extensions;
 
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'crm_app') then create role crm_app nologin; end if;
@@ -180,7 +180,7 @@ select t.user_id, t.category_id, t.month_start, t.amount_inr,
 
 -- Single KPI function shared by MD, Manager, Executive and category dashboards (rule 9)
 create or replace function crm.kpis(p_from date, p_to date, p_categories uuid[] default null, p_user uuid default null)
-returns jsonb language sql stable security invoker set search_path = crm, public as $$
+returns jsonb language sql stable security invoker set search_path = crm, public, extensions as $$
   with rev as (
     select * from crm.v_revenue
      where order_date between p_from and p_to

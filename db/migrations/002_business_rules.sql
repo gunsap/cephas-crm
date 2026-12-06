@@ -3,7 +3,7 @@
 -- triggers, sales-credit integrity, target governance, audit trail.
 -- On Supabase, crm.uid() maps to auth.uid(); everything else is identical.
 -- =====================================================================
-set search_path = crm, public;
+set search_path = crm, public, extensions;
 
 -- ---------------------------------------------------------------------
 -- Session identity helpers
@@ -16,11 +16,11 @@ create or replace function crm.is_seeding() returns boolean language sql stable 
   select coalesce(current_setting('app.seeding', true), '') = 'on'
 $$;
 
-create or replace function crm.my_role() returns text language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.my_role() returns text language sql stable security definer set search_path = crm, public, extensions as $$
   select role_code from crm.users where id = crm.uid() and is_active
 $$;
 
-create or replace function crm.has_perm(p text) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.has_perm(p text) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select crm.is_seeding() or exists (
     select 1 from crm.users u join crm.role_permissions rp on rp.role_code = u.role_code
     where u.id = crm.uid() and u.is_active and rp.permission_code = p)
@@ -34,32 +34,32 @@ begin
 end $$;
 
 -- Users whose records the current user may see (record-level visibility)
-create or replace function crm.can_see_user(owner uuid) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.can_see_user(owner uuid) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select crm.is_seeding()
       or owner = crm.uid()
       or crm.has_perm('records.view_all')
       or (crm.has_perm('records.view_team') and exists (select 1 from crm.users t where t.id = owner and t.manager_id = crm.uid()))
 $$;
 
-create or replace function crm.is_selling_user(u uuid) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.is_selling_user(u uuid) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select exists (select 1 from crm.users where id = u and is_active and role_code in ('sales_exec','sales_manager'))
 $$;
 
-create or replace function crm.opp_credited(o uuid) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.opp_credited(o uuid) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select exists (select 1 from crm.opportunity_credits c where c.opportunity_id = o and c.user_id = crm.uid())
 $$;
 
-create or replace function crm.order_credited(o uuid) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.order_credited(o uuid) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select exists (select 1 from crm.order_credits c where c.order_id = o and c.user_id = crm.uid())
 $$;
 
-create or replace function crm.opp_visible(o uuid) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.opp_visible(o uuid) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select exists (select 1 from crm.opportunities x where x.id = o and (crm.can_see_user(x.owner_id) or crm.opp_credited(x.id)))
 $$;
 
 -- A customer is visible to its owner, to anyone who owns/shares a deal, lead or order with it,
 -- and to managers / MD. One unified master, filtered per user.
-create or replace function crm.customer_visible(c uuid) returns boolean language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.customer_visible(c uuid) returns boolean language sql stable security definer set search_path = crm, public, extensions as $$
   select exists (select 1 from crm.customers x where x.id = c and crm.can_see_user(x.owner_id))
       or exists (select 1 from crm.customer_category_relationships r where r.customer_id = c and r.owner_id = crm.uid())
       or exists (select 1 from crm.opportunities o where o.customer_id = c and (o.owner_id = crm.uid() or crm.opp_credited(o.id)))
@@ -67,7 +67,7 @@ create or replace function crm.customer_visible(c uuid) returns boolean language
       or exists (select 1 from crm.sales_orders s where s.customer_id = c and (s.owner_id = crm.uid() or crm.order_credited(s.id)))
 $$;
 
-create or replace function crm.setting(k text) returns jsonb language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.setting(k text) returns jsonb language sql stable security definer set search_path = crm, public, extensions as $$
   select value from crm.app_settings where key = k
 $$;
 
@@ -82,33 +82,33 @@ create or replace function crm.fy_label(d date) returns text language sql stable
   select 'FY ' || to_char(crm.fy_start(d), 'YYYY') || '-' || to_char(crm.fy_start(d) + interval '1 year', 'YY')
 $$;
 
-create or replace function crm.fx(cur char(3), on_date date) returns numeric language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.fx(cur char(3), on_date date) returns numeric language sql stable security definer set search_path = crm, public, extensions as $$
   select case when cur = 'INR' then 1 else coalesce(
     (select rate_to_inr from crm.exchange_rates where currency = cur and effective_from <= on_date order by effective_from desc limit 1),
     (select rate_to_inr from crm.exchange_rates where currency = cur order by effective_from limit 1)) end
 $$;
 
 create or replace function crm.notify(p_user uuid, p_kind text, p_title text, p_body text, p_entity text, p_entity_id uuid)
-returns void language sql security definer set search_path = crm, public as $$
+returns void language sql security definer set search_path = crm, public, extensions as $$
   insert into crm.notifications(user_id, kind, title, body, entity, entity_id)
   select p_user, p_kind, p_title, p_body, p_entity, p_entity_id
   where p_user is not null and not crm.is_seeding()
 $$;
 
 create or replace function crm.notify_managers(p_kind text, p_title text, p_body text, p_entity text, p_entity_id uuid)
-returns void language sql security definer set search_path = crm, public as $$
+returns void language sql security definer set search_path = crm, public, extensions as $$
   insert into crm.notifications(user_id, kind, title, body, entity, entity_id)
   select u.id, p_kind, p_title, p_body, p_entity, p_entity_id from crm.users u
   where u.is_active and u.role_code in ('sales_manager','md') and u.id is distinct from crm.uid() and not crm.is_seeding()
 $$;
 
-create or replace function crm.emit(p_event text, p_payload jsonb) returns void language sql security definer set search_path = crm, public as $$
+create or replace function crm.emit(p_event text, p_payload jsonb) returns void language sql security definer set search_path = crm, public, extensions as $$
   insert into crm.integration_outbox(event_type, payload, status)
   select p_event, p_payload, case when coalesce((crm.setting('webhooks_enabled'))::boolean, false) then 'pending' else 'disabled' end
   where not crm.is_seeding()
 $$;
 
-create or replace function crm.user_name(u uuid) returns text language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.user_name(u uuid) returns text language sql stable security definer set search_path = crm, public, extensions as $$
   select full_name from crm.users where id = u
 $$;
 
@@ -118,7 +118,7 @@ $$;
 create or replace function crm.tg_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;
 
-create or replace function crm.tg_audit() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_audit() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare diff jsonb := '{}'; k text; o jsonb; n jsonb;
 begin
   if crm.is_seeding() then return coalesce(new, old); end if;
@@ -169,7 +169,7 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Customer master
 -- ---------------------------------------------------------------------
-create or replace function crm.tg_customer_dup() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_customer_dup() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare hit record;
 begin
   select code, legal_name into hit from crm.customers
@@ -187,7 +187,7 @@ end $$;
 
 -- Maintain the per-category relationship under the unified customer profile
 create or replace function crm.touch_relationship(c uuid, cat uuid, owner uuid, d date, is_order boolean)
-returns void language plpgsql security definer set search_path = crm, public as $$
+returns void language plpgsql security definer set search_path = crm, public, extensions as $$
 begin
   if c is null or cat is null then return; end if;
   insert into crm.customer_category_relationships as r (customer_id, category_id, status, owner_id, first_enquiry_at, first_order_at, last_order_at)
@@ -206,7 +206,7 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Leads: scoring, status workflow, conversion, distribution
 -- ---------------------------------------------------------------------
-create or replace function crm.lead_score_of(l crm.leads) returns int language plpgsql stable security definer set search_path = crm, public as $$
+create or replace function crm.lead_score_of(l crm.leads) returns int language plpgsql stable security definer set search_path = crm, public, extensions as $$
 declare s int := 0; inr numeric; src text;
 begin
   inr := coalesce(l.est_value, 0) * coalesce(crm.fx(l.currency, current_date), 1);
@@ -256,7 +256,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_lead_after() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_lead_after() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 begin
   if tg_op = 'INSERT' then
     if new.customer_id is not null then perform crm.touch_relationship(new.customer_id, new.category_id, new.owner_id, new.created_at::date, false); end if;
@@ -272,7 +272,7 @@ end $$;
 -- so an executive learns that a record exists and who owns it, without seeing its details)
 create or replace function crm.find_duplicates(p_name text, p_email text default null, p_phone text default null, p_exclude uuid default null)
 returns table(kind text, id uuid, code text, name text, country text, owner_name text, match_reason text, similarity real)
-language sql stable security definer set search_path = crm, public as $$
+language sql stable security definer set search_path = crm, public, extensions as $$
   select 'customer', c.id, c.code, c.legal_name, c.country, u.full_name,
          case when c.norm_name = regexp_replace(lower(p_name), '(\m(pvt|private|ltd|limited|llc|inc|gmbh|co|corp|corporation|plc|the|and|sa|bv)\M)|[^a-z0-9]', '', 'g') then 'Same company name' else 'Similar company name' end,
          public.similarity(c.legal_name, p_name)
@@ -296,7 +296,7 @@ $$;
 
 -- Automatic distribution: round-robin across active executives (least recently assigned first)
 -- or load-balanced (fewest open leads), selected by app setting 'lead_distribution'.
-create or replace function crm.next_lead_owner() returns uuid language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.next_lead_owner() returns uuid language sql stable security definer set search_path = crm, public, extensions as $$
   select u.id from crm.users u
    where u.is_active and u.in_round_robin and u.role_code = 'sales_exec'
    order by case when coalesce(crm.setting('lead_distribution') #>> '{}', 'round_robin') = 'load_balanced'
@@ -306,7 +306,7 @@ create or replace function crm.next_lead_owner() returns uuid language sql stabl
    limit 1
 $$;
 
-create or replace function crm.auto_assign_lead(p_lead uuid) returns uuid language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.auto_assign_lead(p_lead uuid) returns uuid language plpgsql security definer set search_path = crm, public, extensions as $$
 declare o uuid;
 begin
   perform crm.require_perm('leads.distribute');
@@ -319,7 +319,7 @@ end $$;
 -- Lead conversion -> Account (existing or new), Contact and Opportunity, atomically
 create or replace function crm.convert_lead(p_lead uuid, p_customer uuid default null, p_create_opportunity boolean default true,
                                             p_opp_title text default null, p_expected_close date default null)
-returns jsonb language plpgsql set search_path = crm, public as $$
+returns jsonb language plpgsql set search_path = crm, public, extensions as $$
 declare l crm.leads; c uuid := p_customer; ct uuid; o uuid; st uuid; unit numeric;
 begin
   select * into l from crm.leads where id = p_lead;
@@ -380,7 +380,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_opp_after() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_opp_after() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare st text; won boolean; v_inr numeric; threshold numeric;
 begin
   if tg_op = 'INSERT' then
@@ -413,7 +413,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_opp_credit_check() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_opp_credit_check() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare o uuid := coalesce(new.opportunity_id, old.opportunity_id); total numeric; owner uuid;
 begin
   select owner_id into owner from crm.opportunities where id = o;
@@ -429,7 +429,7 @@ begin
 end $$;
 
 -- Replace the credit split atomically: [{user_id, share_pct, role}]
-create or replace function crm.set_opportunity_credits(p_opp uuid, p_split jsonb) returns void language plpgsql set search_path = crm, public as $$
+create or replace function crm.set_opportunity_credits(p_opp uuid, p_split jsonb) returns void language plpgsql set search_path = crm, public, extensions as $$
 declare o crm.opportunities;
 begin
   select * into o from crm.opportunities where id = p_opp;
@@ -452,7 +452,7 @@ end $$;
 -- ---------------------------------------------------------------------
 create sequence crm.seq_quote start 1;
 
-create or replace function crm.tg_quote_rules() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_quote_rules() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare lim numeric; max_line numeric;
 begin
   if tg_op = 'INSERT' and (new.number is null or new.number = '') then
@@ -496,7 +496,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.recalc_quotation(q uuid) returns void language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.recalc_quotation(q uuid) returns void language plpgsql security definer set search_path = crm, public, extensions as $$
 declare sub numeric;
 begin
   select coalesce(sum(amount), 0) into sub from crm.quotation_items where quotation_id = q;
@@ -511,7 +511,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_quote_item_after() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_quote_item_after() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare st text;
 begin
   select status into st from crm.quotations where id = coalesce(new.quotation_id, old.quotation_id);
@@ -522,7 +522,7 @@ begin
   return null;
 end $$;
 
-create or replace function crm.revise_quotation(p_quote uuid) returns uuid language plpgsql set search_path = crm, public as $$
+create or replace function crm.revise_quotation(p_quote uuid) returns uuid language plpgsql set search_path = crm, public, extensions as $$
 declare q crm.quotations; nid uuid;
 begin
   select * into q from crm.quotations where id = p_quote;
@@ -552,7 +552,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_order_after() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_order_after() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 begin
   if tg_op = 'INSERT' then
     if new.opportunity_id is not null and exists (select 1 from crm.opportunity_credits where opportunity_id = new.opportunity_id) then
@@ -569,7 +569,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_order_credit_check() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_order_credit_check() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare o uuid := coalesce(new.order_id, old.order_id); total numeric;
 begin
   if not exists (select 1 from crm.sales_orders where id = o) then return null; end if;
@@ -578,7 +578,7 @@ begin
   return null;
 end $$;
 
-create or replace function crm.recalc_order(o uuid) returns void language sql security definer set search_path = crm, public as $$
+create or replace function crm.recalc_order(o uuid) returns void language sql security definer set search_path = crm, public, extensions as $$
   update crm.sales_orders set total = coalesce((select sum(amount) from crm.sales_order_items where order_id = o), 0) where id = o
 $$;
 create or replace function crm.tg_order_item_after() returns trigger language plpgsql as $$
@@ -608,7 +608,7 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Activities keep leads and deals "warm"
 -- ---------------------------------------------------------------------
-create or replace function crm.tg_activity_after() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_activity_after() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 declare t timestamptz := coalesce(new.completed_at, new.created_at);
 begin
   if new.completed_at is not null then
@@ -627,7 +627,7 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Targets: only MD / super admin; full revision history
 -- ---------------------------------------------------------------------
-create or replace function crm.tg_target_guard() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_target_guard() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 begin
   perform crm.require_perm('targets.manage');
   if tg_op = 'DELETE' then return old; end if;
@@ -636,7 +636,7 @@ begin
   return new;
 end $$;
 
-create or replace function crm.tg_target_history() returns trigger language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.tg_target_history() returns trigger language plpgsql security definer set search_path = crm, public, extensions as $$
 begin
   if tg_op = 'DELETE' then
     insert into crm.target_revisions(target_id, user_id, category_id, month_start, old_amount, new_amount, reason, changed_by)
@@ -652,7 +652,7 @@ begin
 end $$;
 
 -- Set many monthly targets in one call: [{user_id, category_id, month_start, amount_inr}]
-create or replace function crm.save_targets(p_rows jsonb, p_reason text) returns int language plpgsql set search_path = crm, public as $$
+create or replace function crm.save_targets(p_rows jsonb, p_reason text) returns int language plpgsql set search_path = crm, public, extensions as $$
 declare n int;
 begin
   perform crm.require_perm('targets.manage');
@@ -670,7 +670,7 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Authentication (demo). On Supabase this is replaced by Supabase Auth.
 -- ---------------------------------------------------------------------
-create or replace function crm.authenticate(p_email text, p_password text) returns uuid language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.authenticate(p_email text, p_password text) returns uuid language plpgsql security definer set search_path = crm, public, extensions as $$
 declare u crm.users; tok uuid;
 begin
   select * into u from crm.users where lower(email) = lower(trim(p_email));
@@ -684,12 +684,12 @@ begin
   return tok;
 end $$;
 
-create or replace function crm.resolve_session(p_token uuid) returns uuid language sql stable security definer set search_path = crm, public as $$
+create or replace function crm.resolve_session(p_token uuid) returns uuid language sql stable security definer set search_path = crm, public, extensions as $$
   select s.user_id from crm.sessions s join crm.users u on u.id = s.user_id
    where s.token = p_token and s.expires_at > now() and u.is_active
 $$;
 
-create or replace function crm.set_password(p_user uuid, p_password text) returns void language plpgsql security definer set search_path = crm, public as $$
+create or replace function crm.set_password(p_user uuid, p_password text) returns void language plpgsql security definer set search_path = crm, public, extensions as $$
 begin
   if p_user <> crm.uid() then perform crm.require_perm('admin.users'); end if;
   if length(p_password) < 8 then raise exception 'Passwords must be at least 8 characters'; end if;

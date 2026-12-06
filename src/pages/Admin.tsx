@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import clsx from 'clsx'
 import { Check, KeyRound, Plus, RefreshCw, Save, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
-import { q, resetDatabase } from '../db/client'
+import { q, REMOTE, resetDatabase } from '../db/client'
 import { useApp, useAction, useQuery } from '../lib/app'
 import { date, dateTime } from '../lib/format'
 import { Avatar, Badge, Card, CatChip, DataTable, Drawer, Field, Modal, PageHeader, SkeletonRows, Tabs, UserCell, useConfirm } from '../components/ui'
@@ -286,9 +286,9 @@ function SampleData() {
     location.reload()
   }
   return (
-    <Card title="Sample data" subtitle="This demo runs a full PostgreSQL database inside your browser. Every sample record is flagged is_sample so it can be removed before go-live.">
+    <Card title="Sample data" subtitle={REMOTE ? 'Every sample record is flagged is_sample so it can be removed before go-live. The shared database cannot be reset from here.' : 'This demo runs a full PostgreSQL database inside your browser. Every sample record is flagged is_sample so it can be removed before go-live.'}>
       {stats.data && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">{[['Customers', stats.data.c], ['Leads', stats.data.l], ['Opportunities', stats.data.o], ['Sales orders', stats.data.s]].map(([l, v]) => <div key={l} className="surface-2 rounded-xl p-3"><div className="text-[12px] muted">{l}</div><div className="text-[20px] font-extrabold ink">{v}</div></div>)}</div>}
-      <button className="btn btn-danger" disabled={!!busy} onClick={reset}>{busy ? <RefreshCw size={15} className="animate-spin" /> : <Trash2 size={15} />}{busy || 'Reset and regenerate sample data'}</button>
+      {!REMOTE && <button className="btn btn-danger" disabled={!!busy} onClick={reset}>{busy ? <RefreshCw size={15} className="animate-spin" /> : <Trash2 size={15} />}{busy || 'Reset and regenerate sample data'}</button>}
       {node}
     </Card>
   )
