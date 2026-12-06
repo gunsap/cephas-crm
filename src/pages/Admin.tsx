@@ -68,7 +68,7 @@ function UserForm({ id }: { id?: string }) {
   const u = useQuery(() => (id ? q(`select id, full_name, email, title, role_code, manager_id, phone, is_active, in_round_robin, approval_limit_pct::float, avatar_color from crm.users where id = $1`, [id]).then((r) => r[0]) : Promise.resolve(null)), [id])
   const [v, setV] = useState<any>(null)
   const [pw, setPw] = useState('')
-  const cur = v ?? u.data ?? { full_name: '', email: '', title: '', role_code: 'sales_exec', manager_id: '', phone: '', is_active: true, in_round_robin: true, approval_limit_pct: 5, avatar_color: '#1e4bb0' }
+  const cur = v ?? u.data ?? { full_name: '', email: '', title: '', role_code: 'sales_exec', manager_id: '', phone: '', is_active: true, in_round_robin: true, approval_limit_pct: 5, avatar_color: '#2c4a6b' }
   const set = (k: string, val: any) => setV({ ...cur, [k]: val })
   const save = async () => {
     const ok = await run(async () => {
@@ -174,7 +174,7 @@ function Simple({ title, sql, table, fields, note }: { title: string; sql: strin
               <Field key={k} label={l}>
                 {t === 'cat' ? <select className="input" value={edit[k] || ''} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })}><option value="">{table === 'opportunity_stages' ? 'Default (all categories)' : 'Select…'}</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
                   : t === 'bool' ? <input type="checkbox" checked={!!edit[k]} onChange={(e) => setEdit({ ...edit, [k]: e.target.checked })} />
-                  : t === 'color' ? <input type="color" className="input !p-1 h-10" value={edit[k] || '#1e4bb0'} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} />
+                  : t === 'color' ? <input type="color" className="input !p-1 h-10" value={edit[k] || '#2c4a6b'} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} />
                   : k === 'data_type' ? <select className="input" value={edit[k] || 'text'} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })}>{['text', 'number', 'select', 'multiselect', 'boolean'].map((x) => <option key={x}>{x}</option>)}</select>
                   : <input className="input" inputMode={t === 'num' ? 'decimal' : undefined} value={edit[k] ?? ''} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} placeholder={t === 'array' ? 'Comma separated' : undefined} />}
               </Field>))}

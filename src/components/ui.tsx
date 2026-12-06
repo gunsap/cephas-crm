@@ -108,7 +108,7 @@ export const shortCat = (n: string) => n.replace('Industrial Safety ', '').repla
 export function Avatar({ name, color, size = 28 }: { name: string; color?: string; size?: number }) {
   return (
     <span className="inline-grid place-items-center rounded-full text-white font-bold shrink-0 select-none"
-      style={{ width: size, height: size, fontSize: size * 0.38, background: color || '#1a3a8a' }} title={name}>{initials(name || '?')}</span>
+      style={{ width: size, height: size, fontSize: size * 0.38, background: color || '#1f3550' }} title={name}>{initials(name || '?')}</span>
   )
 }
 export function UserCell({ id, name }: { id?: string | null; name?: string }) {

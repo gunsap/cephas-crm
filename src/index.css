@@ -1,50 +1,67 @@
 @import "tailwindcss";
 
 /*
-  VOICE   precise, calm, clinical-industrial: a medical manufacturer's control room
-  IDEA    the batch record / technical datasheet: ruled, exact, numbers first
-  PICTURE live figures and charts drawn from the CRM's own records
-  COLOUR  deep navy ground, white surfaces, light-blue signal, one colour per product category
-  TYPE    Manrope, tabular figures; four sizes
+  VOICE   precise, calm, clinical-industrial: a manufacturer's control room
+  THEME   "ContainerOS": graphite sidebar, warm off-white ground, weathered Corten accent,
+          dark steel blue for data; Archivo display, IBM Plex Sans body, Plex Mono codes
 */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand-950: #0a1633;
-  --color-brand-900: #0e1f47;
-  --color-brand-800: #132a61;
-  --color-brand-700: #1a3a8a;
-  --color-brand-600: #1e4bb0;
-  --color-brand-500: #2f63d6;
-  --color-brand-400: #5b8def;
-  --color-brand-200: #bfd2fb;
-  --color-brand-100: #dfe8fd;
-  --color-brand-50: #f1f5ff;
-  --color-mint: #7ab8ff;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* graphite grounds (sidebar, dark panels) */
+  --color-brand-950: #11151b;
+  --color-brand-900: #1b212a;
+  /* Corten accent scale */
+  --color-brand-800: #8c3410;
+  --color-brand-700: #b8481a;
+  --color-brand-600: #c9561f;
+  --color-brand-500: #d9682f;
+  --color-brand-400: #e58a5a;
+  --color-brand-200: #f2c6ad;
+  --color-brand-100: #f8e3d6;
+  --color-brand-50: #fbf2ec;
+  --color-mint: #f08a4e;
+  --color-steel: #2c4a6b;
   --color-glv: #0e7490;
   --color-med: #7c3aed;
   --color-pls: #c2410c;
 }
 
 :root {
-  --bg: #f4f6fa;
+  --bg: #f2f2ef;
   --surface: #ffffff;
-  --surface-2: #f8f9fc;
-  --border: #e2e7f0;
-  --ink: #0f1a2e;
-  --muted: #5a667c;
-  --faint: #8792a6;
+  --surface-2: #f7f7f4;
+  --surface-3: #ececE7;
+  --border: #e0dfd8;
+  --border-2: #cfcec6;
+  --ink: #14171c;
+  --muted: #6c707a;
+  --faint: #9a9da4;
+  --accent: #b8481a;
+  --accent-soft: rgba(184, 72, 26, .10);
+  --steel: #2c4a6b;
+  --ok: #1c8657;
+  --shadow: 0 1px 2px rgba(20, 23, 28, .05), 0 4px 14px rgba(20, 23, 28, .05);
   color-scheme: light;
 }
 .dark {
-  --bg: #070c19;
-  --surface: #0d1526;
-  --surface-2: #1a253d13;
-  --border: #1d2942;
-  --ink: #e7ecf6;
-  --muted: #98a3b9;
-  --faint: #6c7891;
+  --bg: #0b0e12;
+  --surface: #12161c;
+  --surface-2: #171c23;
+  --surface-3: #1e242d;
+  --border: #232a33;
+  --border-2: #2e3641;
+  --ink: #e8eaed;
+  --muted: #8d94a0;
+  --faint: #626a76;
+  --accent: #e06a30;
+  --accent-soft: rgba(224, 106, 48, .15);
+  --steel: #79a3cf;
+  --ok: #3dbe84;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
 
@@ -58,48 +75,57 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "tnum" 1, "cv11" 1;
+  font-feature-settings: "tnum" 1;
+}
+h1, h2, .display { font-family: var(--font-display); font-stretch: 106%; letter-spacing: -.02em; }
+.mono, code { font-family: var(--font-mono); font-size: .92em; letter-spacing: -.01em; }
+.eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600;
 }
 
 @layer components {
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 2px rgba(14, 31, 71, .04), 0 4px 18px -8px rgba(14, 31, 71, .08); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 11px; text-align: left; transition: border-color .15s, transform .15s; }
+  .kpi:hover:not(:disabled) { border-color: var(--border-2); transform: translateY(-1px); }
   .surface { background: var(--surface); }
   .surface-2 { background: var(--surface-2); }
   .bd { border-color: var(--border); }
   .ink { color: var(--ink); }
   .muted { color: var(--muted); }
   .faint { color: var(--faint); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-weight: 600; font-size: 13px; transition: background .15s, box-shadow .15s, transform .05s; white-space: nowrap; cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 8px; font-weight: 500; font-size: 13px; transition: background .15s, box-shadow .15s, transform .05s; white-space: nowrap; cursor: pointer; }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-primary { background: var(--color-brand-700); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 2px 6px -2px rgba(26,58,138,.5); }
-  .btn-primary:hover:not(:disabled) { background: var(--color-brand-800); }
+  .btn-primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
   .btn-ghost { color: var(--ink); }
   .btn-ghost:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 6%, transparent); }
   .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
-  .btn-outline:hover:not(:disabled) { border-color: color-mix(in oklab, var(--color-brand-500) 50%, var(--border)); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--border-2); }
   .btn-danger { background: #b42318; color: #fff; }
   .btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
-  .input { width: 100%; height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 9px; padding: 0 11px; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  .input { width: 100%; height: 36px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 0 11px; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
   textarea.input { height: auto; padding: 9px 11px; min-height: 84px; resize: vertical; }
-  .input:focus { border-color: var(--color-brand-500); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand-500) 22%, transparent); }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .input[aria-invalid="true"] { border-color: #d92d20; }
-  .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
   .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
   .kbd { font-size: 11px; border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; color: var(--muted); }
   .table { width: 100%; border-collapse: separate; border-spacing: 0; }
-  .table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); backdrop-filter: blur(6px); text-align: left; font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); backdrop-filter: blur(6px); text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
   .table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
   .table tbody tr { transition: background .1s; }
-  .table tbody tr:hover { background: color-mix(in oklab, var(--color-brand-500) 5%, transparent); }
+  .table tbody tr:hover { background: var(--surface-2); }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .skeleton { background: linear-gradient(90deg, color-mix(in oklab, var(--ink) 6%, transparent) 25%, color-mix(in oklab, var(--ink) 11%, transparent) 37%, color-mix(in oklab, var(--ink) 6%, transparent) 63%); background-size: 400% 100%; animation: shimmer 1.3s ease infinite; border-radius: 8px; }
   .scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--ink) 15%, transparent); border-radius: 8px; }
-  .nav-item { display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 11px; border-radius: 9px; color: #c3cfe6; font-weight: 600; font-size: 13.5px; transition: background .12s, color .12s; }
-  .nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
-  .nav-item.active { background: rgba(122,184,255,.12); color: #fff; box-shadow: inset 2px 0 0 var(--color-mint); }
-  .focus-ring:focus-visible, .btn:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  .nav-item { position: relative; display: flex; align-items: center; gap: 11px; height: 34px; padding: 0 10px; border-radius: 7px; color: #c9ced6; font-weight: 400; font-size: 13.5px; transition: background .12s, color .12s; }
+  .nav-item svg { opacity: .8; }
+  .nav-item:hover { background: #1b212a; color: #fff; }
+  .nav-item.active { background: #232a35; color: #fff; }
+  .nav-item.active::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-mint); }
+  .nav-item.active svg { opacity: 1; color: var(--color-mint); }
+  .focus-ring:focus-visible, .btn:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }

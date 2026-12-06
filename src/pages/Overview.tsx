@@ -58,7 +58,7 @@ export default function Overview() {
         {can('dashboard.team') || can('records.view_all') ? <div className="mt-4"><AlertsPanel a={x.alerts} execs={ranked} catT={x.byCat} /></div> : null}
 
         <div className="grid xl:grid-cols-2 gap-4 mt-4">
-          {sales && <Card title="Monthly sales performance" subtitle="Revenue vs target"><TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'revenue', label: 'Revenue', color: '#1e4bb0' }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }]} /></Card>}
+          {sales && <Card title="Monthly sales performance" subtitle="Revenue vs target"><TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'revenue', label: 'Revenue', color: '#2c4a6b' }, { key: 'target', label: 'Target', type: 'line', color: '#d9682f' }]} /></Card>}
           <Card title="Lead source analysis" subtitle="Leads and revenue by source">
             <HBars data={x.sources} label="name" value="leads" money={false} color="#0ea5e9" secondary={(r) => `${r.qualified} qualified · ${inr(r.revenue)}`} onClick={(r) => drillLeads(`Source: ${r.name}`, `l.source_id = (select id from crm.lead_sources where name = '${String(r.name).replace(/'/g, "''")}')`)} />
           </Card>
@@ -66,13 +66,13 @@ export default function Overview() {
             <Funnel steps={[{ label: 'Leads', value: x.fn.leads }, { label: 'Engaged', value: x.fn.engaged }, { label: 'Qualified', value: x.fn.qualified }, { label: 'Opportunities', value: x.fn.opps }, { label: 'Quoted', value: x.fn.quoted }, { label: 'Won', value: x.fn.won, color: '#16a34a' }]} />
           </Card>
           {sales && <Card title="Opportunity pipeline by stage">
-            <StackedBars horizontal height={Math.max(240, x.stages.length * 28)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#bfd2fb' }, { key: 'Weighted', label: 'Weighted', color: '#1e4bb0' }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
+            <StackedBars horizontal height={Math.max(240, x.stages.length * 28)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#c5d2e0' }, { key: 'Weighted', label: 'Weighted', color: '#2c4a6b' }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
           </Card>}
           {sales && <Card title="Sales by product category">
             <Donut data={x.byCat.map((c: any) => ({ name: shortCat(c.name), v: c.revenue, color: c.color, id: c.id }))} label="name" value="v" height={220} onClick={(r) => drillOrders(`${r.name} orders`, `v.category_id = '${r.id}'`)} />
           </Card>}
           {sales && <Card title="Sales executive performance" subtitle="Credited revenue vs target">
-            <StackedBars data={ranked.map((r) => ({ n: r.full_name.split(' ')[0], Target: r.target, Achieved: r.revenue, id: r.id }))} x="n" series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#1e4bb0' }]} onClick={(r) => go({ page: 'team', id: r.id })} />
+            <StackedBars data={ranked.map((r) => ({ n: r.full_name.split(' ')[0], Target: r.target, Achieved: r.revenue, id: r.id }))} x="n" series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#2c4a6b' }]} onClick={(r) => go({ page: 'team', id: r.id })} />
           </Card>}
           {sales && <Card title="Won vs lost opportunities"><TrendChart data={x.wl.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'won', label: 'Won', color: '#16a34a' }, { key: 'lost', label: 'Lost', color: '#dc2626' }]} /></Card>}
           <Card title="Leads trend"><TrendChart money={false} data={x.leadsM.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'leads', label: 'Leads', type: 'area', color: '#0ea5e9' }, { key: 'qualified', label: 'Qualified', type: 'line', color: '#7c3aed' }]} /></Card>

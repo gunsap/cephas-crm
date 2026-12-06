@@ -36,7 +36,7 @@ export default function Login({ onLogin, persistent }: { onLogin: (s: Session) =
     <div className="min-h-full grid lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative overflow-hidden bg-[color:var(--color-brand-950)] text-white p-8 lg:p-14 flex flex-col justify-between min-h-[260px]">
         <svg className="absolute inset-0 w-full h-full opacity-[.13]" aria-hidden="true">
-          <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#7ab8ff" strokeWidth=".6" /></pattern></defs>
+          <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8fb0d0" strokeWidth=".6" /></pattern></defs>
           <rect width="100%" height="100%" fill="url(#grid)" />
         </svg>
         <div className="absolute -right-24 -bottom-24 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,#2f63d6_0%,transparent_65%)] opacity-60" />

@@ -126,12 +126,12 @@ export default function ExecDashboard({ userId, embedded }: { userId: string; em
         {/* ------------------------------------------------ overall target */}
         <SectionTitle sub="Revenue is your credited share of each order. Monthly targets are set by the MD; quarter and year are the sum of months.">Target vs achievement</SectionTitle>
         <div className="grid xl:grid-cols-[auto_1fr] gap-4">
-          <div className="card rise p-5 flex items-center gap-5 bg-[color:var(--color-brand-950)] text-white !border-transparent">
+          <div className="card rise p-5 flex items-center gap-5 bg-[color:var(--accent-soft)]">
             <Ring value={ach} pace={mine?.pace || 0} />
             <div className="space-y-2.5 min-w-[180px]">
-              <div><div className="text-[12px] text-white/60 font-semibold">Achieved in period</div><div className="text-[28px] font-extrabold leading-tight">{inr(x.k.revenue)}</div></div>
-              <div><div className="text-[12px] text-white/60 font-semibold">Target</div><div className="text-[18px] font-bold">{inr(x.k.target)}</div></div>
-              <div className="text-[12px] text-white/60">Balance {inr(Math.max(0, x.k.target - x.k.revenue))}</div>
+              <div><div className="eyebrow">Achieved in period</div><div className="display ink text-[28px] font-bold leading-tight">{inr(x.k.revenue)}</div></div>
+              <div><div className="eyebrow">Target</div><div className="display ink text-[18px] font-bold">{inr(x.k.target)}</div></div>
+              <div className="text-[12px] muted">Balance {inr(Math.max(0, x.k.target - x.k.revenue))}</div>
             </div>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -172,26 +172,26 @@ export default function ExecDashboard({ userId, embedded }: { userId: string; em
             <Donut data={x.catPeriod.map((c: any) => ({ name: shortCat(c.name), v: c.revenue, color: c.color, id: c.id }))} label="name" value="v" height={190} center={<div><div className="text-[18px] font-extrabold ink">{inr(totalRev)}</div><div className="text-[11px] muted">credited</div></div>} onClick={(r) => drillOrders(`${r.name} orders`, `v.category_id = '${r.id}'`)} />
           </Card>
           <Card title="Pipeline and weighted pipeline by category">
-            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Pipeline: c.pipeline, Weighted: c.weighted, id: c.id }))} x="c" height={220} series={[{ key: 'Pipeline', label: 'Pipeline', color: '#bfd2fb' }, { key: 'Weighted', label: 'Weighted', color: '#1e4bb0' }]} onClick={(r) => drillOpps(`${r.c} pipeline`, `v.is_open and v.category_id = '${r.id}'`)} />
+            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Pipeline: c.pipeline, Weighted: c.weighted, id: c.id }))} x="c" height={220} series={[{ key: 'Pipeline', label: 'Pipeline', color: '#c5d2e0' }, { key: 'Weighted', label: 'Weighted', color: '#2c4a6b' }]} onClick={(r) => drillOpps(`${r.c} pipeline`, `v.is_open and v.category_id = '${r.id}'`)} />
           </Card>
           <Card title="Target vs achieved by category" subtitle="Selected period">
-            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Target: c.target, Achieved: c.revenue }))} x="c" height={220} series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#1e4bb0' }]} />
+            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Target: c.target, Achieved: c.revenue }))} x="c" height={220} series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#2c4a6b' }]} />
           </Card>
         </div>
 
         {/* ------------------------------------------------ analytics */}
         <SectionTitle sub="Trailing twelve months">Performance trends</SectionTitle>
         <div className="grid xl:grid-cols-2 gap-4">
-          <Card title="Monthly revenue vs target"><TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'revenue', label: 'Revenue', color: '#1e4bb0' }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }]} /></Card>
+          <Card title="Monthly revenue vs target"><TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'revenue', label: 'Revenue', color: '#2c4a6b' }, { key: 'target', label: 'Target', type: 'line', color: '#d9682f' }]} /></Card>
           <Card title="Won vs lost value"><TrendChart data={x.wl.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'won', label: 'Won', color: '#16a34a' }, { key: 'lost', label: 'Lost', color: '#dc2626' }]} /></Card>
           <Card title="Conversion funnel" subtitle="Leads and opportunities created in the period">
             <Funnel steps={[{ label: 'Leads', value: x.fn.leads }, { label: 'Engaged', value: x.fn.engaged }, { label: 'Qualified', value: x.fn.qualified }, { label: 'Opportunities', value: x.fn.opps }, { label: 'Quoted', value: x.fn.quoted }, { label: 'Won', value: x.fn.won, color: '#16a34a' }]} />
           </Card>
           <Card title="Pipeline by stage">
-            <StackedBars horizontal height={Math.max(220, x.stages.length * 28)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#bfd2fb' }, { key: 'Weighted', label: 'Weighted', color: '#1e4bb0' }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
+            <StackedBars horizontal height={Math.max(220, x.stages.length * 28)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#c5d2e0' }, { key: 'Weighted', label: 'Weighted', color: '#2c4a6b' }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
           </Card>
           <Card title="Leads per month"><TrendChart money={false} data={x.leadsM.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'leads', label: 'Leads', color: '#0ea5e9' }, { key: 'qualified', label: 'Qualified', type: 'line', color: '#7c3aed' }]} /></Card>
-          <Card title="Top customers" subtitle="Credited revenue in the period"><HBars data={x.byCust} label="name" value="v" color="#1a3a8a" secondary={(r) => `${r.orders} orders`} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
+          <Card title="Top customers" subtitle="Credited revenue in the period"><HBars data={x.byCust} label="name" value="v" color="#1f3550" secondary={(r) => `${r.orders} orders`} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
         </div>
         {categories.length > 0 && <p className="mt-6 text-[12px] muted flex items-center gap-1.5"><Target size={13} />Figures use the same calculation as the MD and manager dashboards, so they always agree.</p>}
       </>}

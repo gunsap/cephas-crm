@@ -139,7 +139,7 @@ export default function Shell() {
         {toasts.map((t) => (
           <div key={t.id} className={clsx('rise rounded-xl px-4 py-3 text-[13px] font-semibold shadow-xl flex gap-2.5 items-start',
             t.kind === 'error' ? 'bg-[#7a1c14] text-white' : t.kind === 'info' ? 'bg-[color:var(--color-brand-900)] text-white' : 'bg-[#064e3b] text-white')}>
-            <span className="mt-0.5 h-2 w-2 rounded-full shrink-0" style={{ background: t.kind === 'error' ? '#fca5a5' : '#7ab8ff' }} />{t.text}
+            <span className="mt-0.5 h-2 w-2 rounded-full shrink-0" style={{ background: t.kind === 'error' ? '#fca5a5' : '#8fb0d0' }} />{t.text}
           </div>
         ))}
       </div>

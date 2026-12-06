@@ -258,7 +258,7 @@ export function LeadDrawer({ id }: { id: string }) {
 
 export function ScoreRing({ v, size = 22 }: { v: number; size?: number }) {
   const r = size / 2 - 3, c = 2 * Math.PI * r
-  const col = v >= 70 ? '#059669' : v >= 45 ? '#1e4bb0' : v >= 25 ? '#d97706' : '#94a3b8'
+  const col = v >= 70 ? '#059669' : v >= 45 ? '#2c4a6b' : v >= 25 ? '#d97706' : '#94a3b8'
   return <svg width={size} height={size} className="-rotate-90"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border)" strokeWidth="3" /><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col} strokeWidth="3" strokeDasharray={`${(v / 100) * c} ${c}`} strokeLinecap="round" /></svg>
 }
 
@@ -302,7 +302,7 @@ function ConvertLead({ lead, onClose }: { lead: any; onClose: () => void }) {
         </select>
       </Field>
       {match.length > 0 && cust === 'new' && <p className="mt-2 text-[12px] text-amber-700 dark:text-amber-300">A similar customer already exists. Linking avoids a duplicate customer ID.</p>}
-      <label className="mt-4 flex items-center gap-2 text-[13px] font-semibold ink"><input type="checkbox" checked={opp} onChange={(e) => setOpp(e.target.checked)} className="h-4 w-4 accent-[#1a3a8a]" />Create an opportunity</label>
+      <label className="mt-4 flex items-center gap-2 text-[13px] font-semibold ink"><input type="checkbox" checked={opp} onChange={(e) => setOpp(e.target.checked)} className="h-4 w-4 accent-[#b8481a]" />Create an opportunity</label>
       {opp && <Field label="Opportunity name" className="mt-3"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} /></Field>}
     </Modal>
   )
@@ -660,7 +660,7 @@ function CompetitorModal({ oppId, competitors, onClose, currency }: { oppId: str
         <Field label="Competitor"><select className="input" value={f.competitor_id} onChange={(e) => set('competitor_id', e.target.value)}>{competitors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         <Field label="Competitor product"><input className="input" value={f.competitor_product} onChange={(e) => set('competitor_product', e.target.value)} /></Field>
         <Field label={`Competitor price (${currency})`}><input className="input" type="number" value={f.competitor_price} onChange={(e) => set('competitor_price', e.target.value)} /></Field>
-        <label className="flex items-center gap-2 text-[13px] font-semibold ink mt-6"><input type="checkbox" checked={f.is_existing_supplier} onChange={(e) => set('is_existing_supplier', e.target.checked)} className="h-4 w-4 accent-[#1a3a8a]" />Customer's existing supplier</label>
+        <label className="flex items-center gap-2 text-[13px] font-semibold ink mt-6"><input type="checkbox" checked={f.is_existing_supplier} onChange={(e) => set('is_existing_supplier', e.target.checked)} className="h-4 w-4 accent-[#b8481a]" />Customer's existing supplier</label>
         <Field label="Why the customer prefers them" className="sm:col-span-2"><input className="input" value={f.customer_preference_reason} onChange={(e) => set('customer_preference_reason', e.target.value)} /></Field>
         <Field label="Our competitive advantage" className="sm:col-span-2"><input className="input" value={f.our_advantage} onChange={(e) => set('our_advantage', e.target.value)} /></Field>
       </div>
@@ -720,7 +720,7 @@ export function ActivityForm({ onClose, id, link }: { onClose: () => void; id?: 
         <Field label="Customer"><Combo value={f.customer_id} onChange={(v) => set('customer_id', v)} placeholder="None" options={opts.data!.customers.map((o: any) => ({ id: o.id, label: o.legal_name, sub: o.code }))} /></Field>
         <Field label="Lead"><Combo value={f.lead_id} onChange={(v) => set('lead_id', v)} placeholder="None" options={opts.data!.leads.map((o: any) => ({ id: o.id, label: o.company_name, sub: o.code }))} /></Field>
       </Section>
-      <label className="flex items-center gap-2 text-[13px] font-bold ink mb-4"><input type="checkbox" className="h-4 w-4 accent-[#1a3a8a]" checked={f.done} onChange={(e) => set('done', e.target.checked)} />Completed — record the outcome</label>
+      <label className="flex items-center gap-2 text-[13px] font-bold ink mb-4"><input type="checkbox" className="h-4 w-4 accent-[#b8481a]" checked={f.done} onChange={(e) => set('done', e.target.checked)} />Completed — record the outcome</label>
       {f.done && <Section title="Outcome">
         <Field label="Meeting outcome" className="sm:col-span-2"><input className="input" value={f.outcome || ''} onChange={(e) => set('outcome', e.target.value)} placeholder="e.g. Customer asked for revised price" /></Field>
         <Field label="Next action"><input className="input" value={f.next_action || ''} onChange={(e) => set('next_action', e.target.value)} /></Field>

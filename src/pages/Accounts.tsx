@@ -199,7 +199,7 @@ function Contacts360({ customerId, contacts }: { customerId: string; contacts: a
           <Field label="Designation"><input className="input" value={edit.designation || ''} onChange={(e) => setEdit({ ...edit, designation: e.target.value })} /></Field>
           <Field label="E-mail"><input className="input" value={edit.email || ''} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></Field>
           <Field label="Phone"><input className="input" value={edit.phone || ''} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></Field>
-          <label className="flex items-center gap-2 text-[13px] font-semibold ink"><input type="checkbox" className="accent-[#1a3a8a]" checked={edit.is_primary} onChange={(e) => setEdit({ ...edit, is_primary: e.target.checked })} />Primary contact</label>
+          <label className="flex items-center gap-2 text-[13px] font-semibold ink"><input type="checkbox" className="accent-[#b8481a]" checked={edit.is_primary} onChange={(e) => setEdit({ ...edit, is_primary: e.target.checked })} />Primary contact</label>
         </div></Modal>}
     </>
   )

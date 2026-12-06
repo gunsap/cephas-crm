@@ -185,7 +185,7 @@ function ImportLeads({ onClose }: { onClose: () => void }) {
           <div className="rounded-xl border bd overflow-auto max-h-[50vh] scroll-thin">
             <table className="table"><thead><tr><th /><th>Row</th><th>Company</th><th>Category</th><th>Source</th><th>Executive</th><th>Check</th></tr></thead>
               <tbody>{rows.map((r, i) => (
-                <tr key={i}><td><input type="checkbox" className="accent-[#1a3a8a]" disabled={!!r.errs.length} checked={r.include} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, include: e.target.checked } : x)))} /></td>
+                <tr key={i}><td><input type="checkbox" className="accent-[#b8481a]" disabled={!!r.errs.length} checked={r.include} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, include: e.target.checked } : x)))} /></td>
                   <td className="muted">{r.n}</td><td className="font-semibold">{r.raw['Company Name']}</td><td>{r.cat?.name || '—'}</td><td>{r.src?.name || '—'}</td><td>{r.ex?.full_name || <span className="muted">Auto-assign</span>}</td>
                   <td>{r.errs.length ? <span className="text-red-600 text-[12px]">{r.errs.join('; ')}</span> : r.dup ? <span className="text-amber-600 text-[12px]">Duplicate of {r.dup}</span> : <span className="text-emerald-600 text-[12px] font-bold">OK</span>}</td></tr>))}</tbody></table>
           </div>

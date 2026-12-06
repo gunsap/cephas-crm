@@ -93,7 +93,7 @@ export default function CategoryDashboard({ code }: { code: 'GLV' | 'MED' | 'PLS
 
         <div className="grid xl:grid-cols-[2fr_1fr] gap-4 mt-4">
           <Card title="Monthly revenue vs target" subtitle="Dashed line: same month last year">
-            <TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" height={280} series={[{ key: 'revenue', label: 'Revenue', color: cat.color }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }, { key: 'last_year', label: 'Last year', type: 'line', color: '#94a3b8', dashed: true }]} />
+            <TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" height={280} series={[{ key: 'revenue', label: 'Revenue', color: cat.color }, { key: 'target', label: 'Target', type: 'line', color: '#d9682f' }, { key: 'last_year', label: 'Last year', type: 'line', color: '#94a3b8', dashed: true }]} />
           </Card>
           <Card title="Executive contribution" subtitle="Every executive sells this category">
             <div className="space-y-3">{ranked.map((r) => (
