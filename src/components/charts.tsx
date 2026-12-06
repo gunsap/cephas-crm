@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { inr, num } from '../lib/format'
 
-export const PALETTE = ['#0e7085', '#7c3aed', '#c2410c', '#0891b2', '#16a34a', '#db2777', '#ca8a04', '#475569', '#2563eb', '#dc2626']
+export const PALETTE = ['#1e4bb0', '#7c3aed', '#c2410c', '#0ea5e9', '#16a34a', '#db2777', '#ca8a04', '#475569', '#2563eb', '#dc2626']
 const axisMoney = (v: number) => (Math.abs(v) >= 1e7 ? `${(v / 1e7).toFixed(v >= 1e8 ? 0 : 1)}Cr` : Math.abs(v) >= 1e5 ? `${Math.round(v / 1e5)}L` : Math.abs(v) >= 1e3 ? `${Math.round(v / 1e3)}K` : String(v))
 const tipStyle = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 8px 24px -10px rgba(0,0,0,.25)', fontSize: 12.5, color: 'var(--ink)' }
 
@@ -126,7 +126,7 @@ export function StackedBars({ data, x, series, height = 260, money = true, horiz
   )
 }
 
-export function Spark({ data, k, color = '#0e7085', height = 34 }: { data: any[]; k: string; color?: string; height?: number }) {
+export function Spark({ data, k, color = '#1e4bb0', height = 34 }: { data: any[]; k: string; color?: string; height?: number }) {
   return (
     <div style={{ height }}>
       <ResponsiveContainer>

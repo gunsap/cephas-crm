@@ -139,7 +139,7 @@ export default function Shell() {
         {toasts.map((t) => (
           <div key={t.id} className={clsx('rise rounded-xl px-4 py-3 text-[13px] font-semibold shadow-xl flex gap-2.5 items-start',
             t.kind === 'error' ? 'bg-[#7a1c14] text-white' : t.kind === 'info' ? 'bg-[color:var(--color-brand-900)] text-white' : 'bg-[#064e3b] text-white')}>
-            <span className="mt-0.5 h-2 w-2 rounded-full shrink-0" style={{ background: t.kind === 'error' ? '#fca5a5' : '#5eead4' }} />{t.text}
+            <span className="mt-0.5 h-2 w-2 rounded-full shrink-0" style={{ background: t.kind === 'error' ? '#fca5a5' : '#7ab8ff' }} />{t.text}
           </div>
         ))}
       </div>
@@ -339,7 +339,7 @@ function GlobalSearch({ onClose }: { onClose: () => void }) {
   }
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[10vh]" role="dialog" aria-modal="true" aria-label="Global search">
-      <div className="absolute inset-0 bg-[#04252c]/40 backdrop-blur-[2px] fade" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#0a1633]/40 backdrop-blur-[2px] fade" onClick={onClose} />
       <div className="relative w-full max-w-xl card !rounded-2xl rise overflow-hidden">
         <div className="flex items-center gap-3 px-4 border-b bd"><Search size={18} className="muted" />
           <input autoFocus className="flex-1 h-14 bg-transparent outline-none text-[16px] ink" placeholder="Search accounts, leads, opportunities, quotations, products…" value={t} onChange={(e) => setT(e.target.value)}

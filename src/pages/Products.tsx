@@ -41,7 +41,7 @@ export default function Products() {
             <div key={p.id} className="card p-4 rise hover:border-[color:var(--color-brand-400)] transition-colors cursor-pointer flex flex-col" style={{ borderTop: `3px solid ${cat?.color}` }} onClick={() => openDrawer(<ProductDrawer id={p.id} />)}>
               <div className="flex items-start justify-between gap-2">
                 <div><div className="text-[12px] font-bold" style={{ color: cat?.color }}>{p.family}</div><div className="font-extrabold ink text-[16px]">{p.model_code}</div><div className="text-[13px] muted">{p.name}</div></div>
-                <label className="flex items-center gap-1 text-[12px] muted" onClick={(e) => e.stopPropagation()}><input type="checkbox" className="accent-[#0b5563]" checked={cmp.includes(p.id)} disabled={!cmp.includes(p.id) && cmp.length >= 4} onChange={(e) => setCmp(e.target.checked ? [...cmp, p.id] : cmp.filter((x) => x !== p.id))} />Compare</label>
+                <label className="flex items-center gap-1 text-[12px] muted" onClick={(e) => e.stopPropagation()}><input type="checkbox" className="accent-[#1a3a8a]" checked={cmp.includes(p.id)} disabled={!cmp.includes(p.id) && cmp.length >= 4} onChange={(e) => setCmp(e.target.checked ? [...cmp, p.id] : cmp.filter((x) => x !== p.id))} />Compare</label>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">{Object.entries(p.attributes).filter(([k]) => !['packaging', 'standards', 'regulatory', 'drawing_ref'].includes(k)).slice(0, 5).map(([k, v]) => (
                 <span key={k} className="chip bg-[color:var(--color-brand-50)] text-[color:var(--color-brand-800)] dark:bg-white/5 dark:text-[color:var(--color-brand-200)]">{Array.isArray(v) ? (v as any).join(' / ') : String(v)}</span>))}</div>
@@ -155,7 +155,7 @@ export function ProductEditor({ product, families, attrs }: { product?: any; fam
         <Field label="MOQ"><input className="input" type="number" min={0} value={f.moq} onChange={(e) => setF({ ...f, moq: e.target.value })} /></Field>
         <Field label="Manufacturing lead time (days)"><input className="input" type="number" min={0} value={f.lead_time_days} onChange={(e) => setF({ ...f, lead_time_days: e.target.value })} /></Field>
         <div className="flex flex-wrap gap-4 sm:col-span-2 text-[13px] font-semibold ink">
-          {[['sample_available', 'Samples available'], ['customisable', 'Customisable'], ['is_active', 'Active']].map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="checkbox" className="accent-[#0b5563]" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} />{l}</label>)}
+          {[['sample_available', 'Samples available'], ['customisable', 'Customisable'], ['is_active', 'Active']].map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="checkbox" className="accent-[#1a3a8a]" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} />{l}</label>)}
         </div>
       </div>
     </Drawer>

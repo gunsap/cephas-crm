@@ -33,7 +33,7 @@ export async function toExcel(name: string, cols: Col[], rows: any[], meta?: str
 
 export async function toPdf(title: string, cols: Col[], rows: any[], subtitle?: string) {
   const doc = new jsPDF({ orientation: cols.length > 6 ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' })
-  doc.setFillColor(11, 85, 99); doc.rect(0, 0, doc.internal.pageSize.getWidth(), 54, 'F')
+  doc.setFillColor(26, 58, 138); doc.rect(0, 0, doc.internal.pageSize.getWidth(), 54, 'F')
   doc.setTextColor(255); doc.setFontSize(15); doc.text(title, 32, 33)
   doc.setFontSize(9); doc.text('Cephas Group CRM', doc.internal.pageSize.getWidth() - 32, 33, { align: 'right' })
   doc.setTextColor(60); doc.setFontSize(9); if (subtitle) doc.text(subtitle, 32, 74)

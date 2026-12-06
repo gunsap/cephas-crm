@@ -48,7 +48,7 @@ function Team() {
   const M = METRICS.find((m) => m.key === metric)!
   const fmt = (v: number) => (M.money ? inr(v) : M.pct ? pct(v, 0) : num(v))
   const tot = (k: string, rows = ranked) => rows.reduce((s, r) => s + Number(r[k] || 0), 0)
-  const colors = ['#0e7085', '#7c3aed', '#c2410c', '#0891b2', '#16a34a', '#db2777']
+  const colors = ['#1e4bb0', '#7c3aed', '#c2410c', '#0ea5e9', '#16a34a', '#db2777']
 
   return (
     <div>
@@ -103,7 +103,7 @@ function Team() {
 
         <SectionTitle sub="Pick a measure to compare the six executives">Side-by-side comparison</SectionTitle>
         <Card title={M.label} actions={<Segmented size="sm" options={METRICS.map((m) => ({ key: m.key, label: m.label }))} value={metric} onChange={setMetric} />}>
-          <HBars data={[...ranked].sort((a, b) => b[metric] - a[metric])} label="full_name" value={metric} money={!!M.money} color={(r) => r.avatar_color || '#0e7085'} secondary={(r) => fmt(r[metric])} onClick={(r) => go({ page: 'team', id: r.id })} max={M.pct ? Math.max(100, ...ranked.map((r) => r[metric])) : undefined} />
+          <HBars data={[...ranked].sort((a, b) => b[metric] - a[metric])} label="full_name" value={metric} money={!!M.money} color={(r) => r.avatar_color || '#1e4bb0'} secondary={(r) => fmt(r[metric])} onClick={(r) => go({ page: 'team', id: r.id })} max={M.pct ? Math.max(100, ...ranked.map((r) => r[metric])) : undefined} />
         </Card>
 
         <div className="grid xl:grid-cols-2 gap-4 mt-4">
@@ -111,7 +111,7 @@ function Team() {
             <TrendChart data={trend} x="m" height={300} series={ranked.map((r, i) => ({ key: r.full_name.split(' ')[0], label: r.full_name.split(' ')[0], type: 'line' as const, color: colors[i % colors.length] }))} />
           </Card>
           <Card title="Current vs previous period" subtitle={`Previous: ${prev.from} to ${prev.to}`}>
-            <StackedBars data={ranked.map((r) => ({ n: r.full_name.split(' ')[0], Previous: prevRanked.find((p) => p.id === r.id)?.revenue || 0, Current: r.revenue }))} x="n" height={300} series={[{ key: 'Previous', label: 'Previous period', color: '#cbd5e1' }, { key: 'Current', label: 'Current period', color: '#0e7085' }]} />
+            <StackedBars data={ranked.map((r) => ({ n: r.full_name.split(' ')[0], Previous: prevRanked.find((p) => p.id === r.id)?.revenue || 0, Current: r.revenue }))} x="n" height={300} series={[{ key: 'Previous', label: 'Previous period', color: '#cbd5e1' }, { key: 'Current', label: 'Current period', color: '#1e4bb0' }]} />
           </Card>
         </div>
 

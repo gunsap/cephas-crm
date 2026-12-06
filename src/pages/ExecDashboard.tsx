@@ -172,26 +172,26 @@ export default function ExecDashboard({ userId, embedded }: { userId: string; em
             <Donut data={x.catPeriod.map((c: any) => ({ name: shortCat(c.name), v: c.revenue, color: c.color, id: c.id }))} label="name" value="v" height={190} center={<div><div className="text-[18px] font-extrabold ink">{inr(totalRev)}</div><div className="text-[11px] muted">credited</div></div>} onClick={(r) => drillOrders(`${r.name} orders`, `v.category_id = '${r.id}'`)} />
           </Card>
           <Card title="Pipeline and weighted pipeline by category">
-            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Pipeline: c.pipeline, Weighted: c.weighted, id: c.id }))} x="c" height={220} series={[{ key: 'Pipeline', label: 'Pipeline', color: '#a8e1e8' }, { key: 'Weighted', label: 'Weighted', color: '#0e7085' }]} onClick={(r) => drillOpps(`${r.c} pipeline`, `v.is_open and v.category_id = '${r.id}'`)} />
+            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Pipeline: c.pipeline, Weighted: c.weighted, id: c.id }))} x="c" height={220} series={[{ key: 'Pipeline', label: 'Pipeline', color: '#bfd2fb' }, { key: 'Weighted', label: 'Weighted', color: '#1e4bb0' }]} onClick={(r) => drillOpps(`${r.c} pipeline`, `v.is_open and v.category_id = '${r.id}'`)} />
           </Card>
           <Card title="Target vs achieved by category" subtitle="Selected period">
-            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Target: c.target, Achieved: c.revenue }))} x="c" height={220} series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#0e7085' }]} />
+            <StackedBars data={x.catPeriod.map((c: any) => ({ c: shortCat(c.name), Target: c.target, Achieved: c.revenue }))} x="c" height={220} series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#1e4bb0' }]} />
           </Card>
         </div>
 
         {/* ------------------------------------------------ analytics */}
         <SectionTitle sub="Trailing twelve months">Performance trends</SectionTitle>
         <div className="grid xl:grid-cols-2 gap-4">
-          <Card title="Monthly revenue vs target"><TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'revenue', label: 'Revenue', color: '#0e7085' }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }]} /></Card>
+          <Card title="Monthly revenue vs target"><TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'revenue', label: 'Revenue', color: '#1e4bb0' }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }]} /></Card>
           <Card title="Won vs lost value"><TrendChart data={x.wl.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'won', label: 'Won', color: '#16a34a' }, { key: 'lost', label: 'Lost', color: '#dc2626' }]} /></Card>
           <Card title="Conversion funnel" subtitle="Leads and opportunities created in the period">
             <Funnel steps={[{ label: 'Leads', value: x.fn.leads }, { label: 'Engaged', value: x.fn.engaged }, { label: 'Qualified', value: x.fn.qualified }, { label: 'Opportunities', value: x.fn.opps }, { label: 'Quoted', value: x.fn.quoted }, { label: 'Won', value: x.fn.won, color: '#16a34a' }]} />
           </Card>
           <Card title="Pipeline by stage">
-            <StackedBars horizontal height={Math.max(220, x.stages.length * 28)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#a8e1e8' }, { key: 'Weighted', label: 'Weighted', color: '#0e7085' }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
+            <StackedBars horizontal height={Math.max(220, x.stages.length * 28)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#bfd2fb' }, { key: 'Weighted', label: 'Weighted', color: '#1e4bb0' }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
           </Card>
-          <Card title="Leads per month"><TrendChart money={false} data={x.leadsM.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'leads', label: 'Leads', color: '#0891b2' }, { key: 'qualified', label: 'Qualified', type: 'line', color: '#7c3aed' }]} /></Card>
-          <Card title="Top customers" subtitle="Credited revenue in the period"><HBars data={x.byCust} label="name" value="v" color="#0b5563" secondary={(r) => `${r.orders} orders`} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
+          <Card title="Leads per month"><TrendChart money={false} data={x.leadsM.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" series={[{ key: 'leads', label: 'Leads', color: '#0ea5e9' }, { key: 'qualified', label: 'Qualified', type: 'line', color: '#7c3aed' }]} /></Card>
+          <Card title="Top customers" subtitle="Credited revenue in the period"><HBars data={x.byCust} label="name" value="v" color="#1a3a8a" secondary={(r) => `${r.orders} orders`} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
         </div>
         {categories.length > 0 && <p className="mt-6 text-[12px] muted flex items-center gap-1.5"><Target size={13} />Figures use the same calculation as the MD and manager dashboards, so they always agree.</p>}
       </>}

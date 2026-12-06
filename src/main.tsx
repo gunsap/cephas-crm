@@ -51,7 +51,7 @@ function Splash({ msg, pct, error }: { msg: string; pct: number; error?: string 
 export function Logo({ size = 40, light = true }: { size?: number; light?: boolean }) {
   return (
     <div className="inline-flex items-center gap-3">
-      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill={light ? '#0e6f81' : '#0b5563'} /><path d="M21.5 11.2a7 7 0 1 0 0 9.6" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" /><circle cx="22.5" cy="16" r="2" fill="#5eead4" /></svg>
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill={light ? '#1e4bb0' : '#1a3a8a'} /><path d="M21.5 11.2a7 7 0 1 0 0 9.6" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" /><circle cx="22.5" cy="16" r="2" fill="#7ab8ff" /></svg>
       <div className="text-left leading-tight"><div className={`font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'ink'}`} style={{ fontSize: size * 0.45 }}>Cephas Group</div><div className={`${light ? 'text-white/60' : 'muted'} font-semibold`} style={{ fontSize: size * 0.28 }}>Sales CRM</div></div>
     </div>
   )

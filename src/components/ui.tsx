@@ -108,7 +108,7 @@ export const shortCat = (n: string) => n.replace('Industrial Safety ', '').repla
 export function Avatar({ name, color, size = 28 }: { name: string; color?: string; size?: number }) {
   return (
     <span className="inline-grid place-items-center rounded-full text-white font-bold shrink-0 select-none"
-      style={{ width: size, height: size, fontSize: size * 0.38, background: color || '#0b5563' }} title={name}>{initials(name || '?')}</span>
+      style={{ width: size, height: size, fontSize: size * 0.38, background: color || '#1a3a8a' }} title={name}>{initials(name || '?')}</span>
   )
 }
 export function UserCell({ id, name }: { id?: string | null; name?: string }) {
@@ -154,7 +154,7 @@ export function Drawer({ title, subtitle, onClose, children, footer, width = 640
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-[#04252c]/35 backdrop-blur-[2px] fade" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#0a1633]/35 backdrop-blur-[2px] fade" onClick={onClose} />
       <div className="relative h-full w-full surface shadow-2xl slidein flex flex-col border-l bd" style={{ maxWidth: width }}>
         <header className="flex items-start justify-between gap-3 px-6 py-4 border-b bd">
           <div className="min-w-0">
@@ -174,7 +174,7 @@ export function Modal({ title, onClose, children, footer, width = 480 }: { title
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [onClose])
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-[#04252c]/45 backdrop-blur-[2px] fade" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#0a1633]/45 backdrop-blur-[2px] fade" onClick={onClose} />
       <div className="relative w-full card rise !rounded-2xl" style={{ maxWidth: width }}>
         <header className="flex items-center justify-between px-5 pt-4"><h3 className="font-extrabold text-[16px] ink">{title}</h3>
           <button className="btn btn-ghost btn-sm !px-2" onClick={onClose} aria-label="Close"><X size={17} /></button></header>

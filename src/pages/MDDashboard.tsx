@@ -57,8 +57,8 @@ export default function MDDashboard() {
     <div className="-mx-4 sm:-mx-6 lg:-mx-8 -mt-6">
       {/* ------------------------------------------------------------ executive band */}
       <section className="relative overflow-hidden bg-[color:var(--color-brand-950)] text-white px-4 sm:px-6 lg:px-8 pt-7 pb-8">
-        <svg className="absolute inset-0 w-full h-full opacity-[.07] pointer-events-none" aria-hidden="true"><defs><pattern id="mdgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#5eead4" strokeWidth=".7" /></pattern></defs><rect width="100%" height="100%" fill="url(#mdgrid)" /></svg>
-        <div className="absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,#12899f_0%,transparent_60%)] opacity-40 pointer-events-none" />
+        <svg className="absolute inset-0 w-full h-full opacity-[.07] pointer-events-none" aria-hidden="true"><defs><pattern id="mdgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#7ab8ff" strokeWidth=".7" /></pattern></defs><rect width="100%" height="100%" fill="url(#mdgrid)" /></svg>
+        <div className="absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,#2f63d6_0%,transparent_60%)] opacity-40 pointer-events-none" />
         <div className="relative">
           <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
             <div>
@@ -109,7 +109,7 @@ export default function MDDashboard() {
           <div className="grid xl:grid-cols-[2fr_1fr] gap-4">
             <Card title="Monthly revenue vs target" subtitle="Bars: revenue · line: target · dashed: same month last year" actions={<GrowthPills m={x.monthly} />}>
               <TrendChart data={x.monthly.map((m: any) => ({ ...m, m: monthLabel(m.month) }))} x="m" height={290} onClick={(r) => { const [y, mo] = r.month.split('-').map(Number); setFilters({ period: 'custom', custom: { from: r.month + '-01', to: new Date(y, mo, 0).toISOString().slice(0, 10) } }) }}
-                series={[{ key: 'revenue', label: 'Revenue', color: '#0e7085' }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }, { key: 'last_year', label: 'Last year', type: 'line', color: '#94a3b8', dashed: true }]} />
+                series={[{ key: 'revenue', label: 'Revenue', color: '#1e4bb0' }, { key: 'target', label: 'Target', type: 'line', color: '#f59e0b' }, { key: 'last_year', label: 'Last year', type: 'line', color: '#94a3b8', dashed: true }]} />
             </Card>
             <Card title="Revenue by product category" subtitle="Achievement against the category target">
               <div className="space-y-4">{x.catT.map((c: any) => (
@@ -121,10 +121,10 @@ export default function MDDashboard() {
             </Card>
           </div>
           <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
-            <Card title="By group company"><Donut data={x.byCo.map((r: any) => ({ ...r, name: r.name }))} label="name" value="v" height={150} colors={['#0b5563', '#5eead4']} /></Card>
-            <Card title="Domestic vs export"><Donut data={[{ name: 'Domestic', v: x.k.domestic_revenue, color: '#0e7085' }, { name: 'Export', v: x.k.export_revenue, color: '#f59e0b' }]} label="name" value="v" height={150} onClick={(r) => drillOrders(`${r.name} revenue`, r.name === 'Export' ? 'v.is_export' : 'not v.is_export')} /></Card>
+            <Card title="By group company"><Donut data={x.byCo.map((r: any) => ({ ...r, name: r.name }))} label="name" value="v" height={150} colors={['#1a3a8a', '#7ab8ff']} /></Card>
+            <Card title="Domestic vs export"><Donut data={[{ name: 'Domestic', v: x.k.domestic_revenue, color: '#1e4bb0' }, { name: 'Export', v: x.k.export_revenue, color: '#f59e0b' }]} label="name" value="v" height={150} onClick={(r) => drillOrders(`${r.name} revenue`, r.name === 'Export' ? 'v.is_export' : 'not v.is_export')} /></Card>
             <Card title="By customer segment"><HBars data={x.bySeg} label="name" value="v" color="#7c3aed" onClick={(r) => drillOrders(`Segment: ${r.name}`, 'v.customer_type = $X1', [r.k])} /></Card>
-            <Card title="By geography" subtitle="Top 10 countries"><HBars data={x.byGeo} label="name" value="v" color="#0891b2" height={260} onClick={(r) => drillOrders(`Country: ${r.name}`, 'v.country = $X1', [r.k])} /></Card>
+            <Card title="By geography" subtitle="Top 10 countries"><HBars data={x.byGeo} label="name" value="v" color="#0ea5e9" height={260} onClick={(r) => drillOrders(`Country: ${r.name}`, 'v.country = $X1', [r.k])} /></Card>
           </div>
 
           {/* ------------------------------------------------------------ C. team */}
@@ -150,7 +150,7 @@ export default function MDDashboard() {
             </div>
           </div>
           <div className="grid xl:grid-cols-2 gap-4 mt-4">
-            <Card title="Target vs achieved by executive" subtitle="Credited revenue in the period"><StackedBars data={ranked.map((r) => ({ n: r.full_name.split(' ')[0], Target: r.target, Achieved: r.revenue, id: r.id }))} x="n" series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#0e7085' }]} onClick={(r) => go({ page: 'team', id: r.id })} /></Card>
+            <Card title="Target vs achieved by executive" subtitle="Credited revenue in the period"><StackedBars data={ranked.map((r) => ({ n: r.full_name.split(' ')[0], Target: r.target, Achieved: r.revenue, id: r.id }))} x="n" series={[{ key: 'Target', label: 'Target', color: '#cbd5e1' }, { key: 'Achieved', label: 'Achieved', color: '#1e4bb0' }]} onClick={(r) => go({ page: 'team', id: r.id })} /></Card>
             <Card title="Executive × product category" subtitle="Achieved / target per category — every executive sells every category">
               <Matrix rows={x.matrix} categories={categories.filter((c) => !f.cats || f.cats.includes(c.id))} onClick={(u, c) => { setFilters({ categoryId: c }); go({ page: 'team', id: u }) }} />
             </Card>
@@ -168,7 +168,7 @@ export default function MDDashboard() {
           </div>
           <div className="grid xl:grid-cols-[1.3fr_1fr] gap-4">
             <Card title="Stage-wise pipeline" subtitle="Open value and weighted value by stage">
-              <StackedBars horizontal height={Math.max(240, x.stages.length * 30)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Pipeline value', color: '#a8e1e8' }, { key: 'Weighted', label: 'Weighted', color: '#0e7085' }]}
+              <StackedBars horizontal height={Math.max(240, x.stages.length * 30)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Pipeline value', color: '#bfd2fb' }, { key: 'Weighted', label: 'Weighted', color: '#1e4bb0' }]}
                 onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
             </Card>
             <Card title="Weighted revenue forecast" subtitle="Next six months, by expected closure month">
@@ -180,7 +180,7 @@ export default function MDDashboard() {
           {/* ------------------------------------------------------------ E. product */}
           <SectionTitle sub="Product-level revenue in the period, growth versus the same period last year">Product intelligence</SectionTitle>
           <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <Card title="Top performing products"><HBars data={x.products.slice(0, 8).map((p: any) => ({ ...p, label: `${p.model_code}` }))} label="label" value="v" color={(r) => categories.find((c) => c.id === r.category_id)?.color || '#0e7085'} /></Card>
+            <Card title="Top performing products"><HBars data={x.products.slice(0, 8).map((p: any) => ({ ...p, label: `${p.model_code}` }))} label="label" value="v" color={(r) => categories.find((c) => c.id === r.category_id)?.color || '#1e4bb0'} /></Card>
             <Card title="Category growth (YoY)">
               <div className="space-y-3">{x.catGrowth.map((c: any) => { const g = growth(c.cur, c.ly); return (
                 <div key={c.id} className="flex items-center justify-between text-[13px]"><span className="inline-flex items-center gap-2 font-semibold ink"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: c.color }} />{shortCat(c.name)}</span>
@@ -206,7 +206,7 @@ export default function MDDashboard() {
             <Mini icon={<TrendingDown size={16} />} label="Dormant accounts" value={num(x.cust.dormant)} sub="no order in 120 days" tone="warn" onClick={() => openDrawer(<Drill title="Dormant customers" kind="customers" where={`c.status = 'Dormant'`} params={[]} />)} />
           </div>
           <div className="grid xl:grid-cols-[1.4fr_1fr] gap-4">
-            <Card title="Top 10 customers by revenue"><HBars data={x.byCust} label="name" value="v" color="#0b5563" secondary={(r) => `${r.orders} orders`} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
+            <Card title="Top 10 customers by revenue"><HBars data={x.byCust} label="name" value="v" color="#1a3a8a" secondary={(r) => `${r.orders} orders`} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
             <Card title="Customers with declining business" subtitle="Last 90 days vs the 90 days before">
               {!x.alerts.declining.length ? <div className="muted text-[13px]">No significant declines.</div> : x.alerts.declining.map((c: any) => (
                 <button key={c.id} className="w-full flex items-center justify-between gap-3 py-2 border-b bd text-[13px] text-left hover:underline decoration-dotted" onClick={() => go({ page: 'account', id: c.id })}>
@@ -226,7 +226,7 @@ export function Ring({ value, pace }: { value: number; pace: number }) {
   return (
     <div className="relative shrink-0" style={{ width: 148, height: 148 }}>
       <svg width="148" height="148" className="-rotate-90"><circle cx="74" cy="74" r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="12" />
-        <circle cx="74" cy="74" r={r} fill="none" stroke={value >= 100 ? '#34d399' : '#5eead4'} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} style={{ transition: 'stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)' }} /></svg>
+        <circle cx="74" cy="74" r={r} fill="none" stroke={value >= 100 ? '#34d399' : '#7ab8ff'} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} style={{ transition: 'stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)' }} /></svg>
       <div className="absolute inset-0 grid place-items-center text-center"><div><div className="text-[30px] font-extrabold leading-none">{Math.round(value)}%</div><div className="text-[11.5px] text-white/60 mt-1">of target</div><div className={clsx('text-[11px] font-bold mt-0.5', pace >= 95 ? 'text-emerald-300' : pace >= 75 ? 'text-amber-300' : 'text-red-300')}>pace {Math.round(pace)}%</div></div></div>
     </div>
   )

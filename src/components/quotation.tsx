@@ -196,7 +196,7 @@ Cephas Group`
 export async function exportQuotePdf(h: any, items: any[]) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const W = doc.internal.pageSize.getWidth()
-  doc.setFillColor(11, 85, 99); doc.rect(0, 0, W, 78, 'F')
+  doc.setFillColor(26, 58, 138); doc.rect(0, 0, W, 78, 'F')
   doc.setTextColor(255); doc.setFontSize(18); doc.text('QUOTATION', 36, 40)
   doc.setFontSize(9); doc.text(`${h.number}  ·  Revision ${h.version}`, 36, 58)
   doc.setFontSize(12); doc.text('Cephas Group', W - 36, 40, { align: 'right' }); doc.setFontSize(8.5); doc.text('Chennai · Virudhunagar, India', W - 36, 56, { align: 'right' })

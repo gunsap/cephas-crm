@@ -143,7 +143,7 @@ export default function CategoryDashboard({ code }: { code: 'GLV' | 'MED' | 'PLS
         <SectionTitle sub="Where the category sells and to whom">Markets and customers</SectionTitle>
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
           <Card title="Top customers"><HBars data={x.byCust} label="name" value="v" color={cat.color} onClick={(r) => go({ page: 'account', id: r.k })} /></Card>
-          <Card title="By country"><HBars data={x.byCountry} label="name" value="v" color="#0891b2" onClick={(r) => drillOrders(`Country: ${r.name}`, 'v.country = $5', [r.k])} /></Card>
+          <Card title="By country"><HBars data={x.byCountry} label="name" value="v" color="#0ea5e9" onClick={(r) => drillOrders(`Country: ${r.name}`, 'v.country = $5', [r.k])} /></Card>
           <Card title="By customer type / industry"><HBars data={x.byType} label="name" value="v" color="#7c3aed" onClick={(r) => drillOrders(`Segment: ${r.name}`, 'v.customer_type = $5', [r.k])} /></Card>
           <Card title="Pipeline by stage">
             <StackedBars horizontal height={Math.max(220, x.stages.length * 26)} data={x.stages.map((s: any) => ({ s: s.stage, Value: s.v, Weighted: s.w }))} x="s" series={[{ key: 'Value', label: 'Value', color: '#cbd5e1' }, { key: 'Weighted', label: 'Weighted', color: cat.color }]} onClick={(r) => drillOpps(`Stage: ${r.s}`, `v.is_open and v.stage = '${r.s.replace(/'/g, "''")}'`)} />
